@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.company.hr.mapper.EmployeeMapper">
+
+    <!-- 分页查询员工信息 -->
+    <select id="selectEmployeePage" resultType="com.company.hr.entity.Employee">
+        SELECT
+        p.*,
+        d.name as department_name,
+        j.description as job_name,
+        e.description as edu_name
+        FROM
+        person p
+        LEFT JOIN department d ON p.department = d.id
+        LEFT JOIN code_dict j ON p.job = j.code AND j.type = 'JOB'
+        LEFT JOIN code_dict e ON p.edu_level = e.code AND e.type = 'EDU_LEVEL'
+        WHERE 1=1
+        <if test="query.name != null and query.name != ''">
+            AND p.name LIKE CONCAT('%', #{query.name}, '%')
+        </if>
+        <if test="query.department != null and query.department != ''">
+            AND p.department = #{query.department}
+        </if>
+        <if test="query.state != null and query.state != ''">
+            AND p.state = #{query.state}
+        </if>
+        <if test="query.job != null and query.job != ''">
+            AND p.job = #{query.job}
+        </if>
+        <if test="query.eduLevel != null and query.eduLevel != ''">
+            AND p.edu_level = #{query.eduLevel}
+        </if>
+        ORDER BY p.create_time DESC
+    </select>
+
+</mapper>

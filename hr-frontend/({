@@ -1,0 +1,1 @@
+import { defineStore } from 'pinia'; import { getUserInfo } from '@/api/auth'; export const useUserStore = defineStore('user', { state: () = userInfo: null, token: localStorage.getItem('hr_token') 

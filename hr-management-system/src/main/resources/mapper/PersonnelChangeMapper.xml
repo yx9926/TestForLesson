@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.company.hr.mapper.PersonnelChangeMapper">
+
+    <!-- 查询人事变动公示列表 -->
+    <select id="selectPublicChanges" resultType="com.company.hr.dto.PublicChangeDTO">
+        SELECT
+        pc.id,
+        pc.person_id as personId,
+        p.name as personName,
+        p.department,
+        d.name as departmentName,
+        pc.change_code as changeCode,
+        cd.description as changeName,
+        pc.description,
+        pc.change_date as changeDate,
+        pc.create_time as createTime
+        FROM
+        personnel_change pc
+        LEFT JOIN person p ON pc.person_id = p.id
+        LEFT JOIN department d ON p.department = d.id
+        LEFT JOIN code_dict cd ON pc.change_code = cd.code AND cd.type = 'PERSONNEL_CHANGE'
+        WHERE 1=1
+        <if test="query.personName != null and query.personName != ''">
+            AND p.name LIKE CONCAT('%', #{query.personName}, '%')
+        </if>
+        <if test="query.department != null and query.department != ''">
+            AND p.department = #{query.department}
+        </if>
+        <if test="query.changeCode != null and query.changeCode != ''">
+            AND pc.change_code = #{query.changeCode}
+        </if>
+        <if test="query.startDate != null and query.startDate != ''">
+            AND pc.change_date >= #{query.startDate}
+        </if>
+        <if test="query.endDate != null and query.endDate != ''">
+            AND pc.change_date &lt;= #{query.endDate}
+        </if>
+        ORDER BY pc.change_date DESC, pc.create_time DESC
+    </select>
+
+</mapper>
